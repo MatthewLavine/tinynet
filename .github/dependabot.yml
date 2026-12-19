@@ -11,3 +11,18 @@ updates:
           - "react-dom"
           - "@types/react"
           - "@types/react-dom"
+      minor-and-patch:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Blocked until typescript-eslint supports TypeScript 7
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
