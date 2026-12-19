@@ -20,7 +20,7 @@ const archOptions = [
 
 export default function CapacityVisualizer({ learningRate, targetMse, onLossChange, onEpochChange, onArchChange }: Props) {
   const [datasetType, setDatasetType] = useState<'circle' | 'xor'>('circle');
-  const [dataset, setDataset] = useState<DataPoint[]>([]);
+  const [dataset, setDataset] = useState<DataPoint[]>(() => generateCircleData(300));
   const [isTraining, setIsTraining] = useState(false);
   const [epochs, setEpochs] = useState(0);
   const [hoverInputs, setHoverInputs] = useState<number[]>([0.5, 0.5]);
@@ -35,19 +35,26 @@ export default function CapacityVisualizer({ learningRate, targetMse, onLossChan
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestRef = useRef<number>(0);
 
-  useEffect(() => {
-    setDataset(datasetType === 'circle' ? generateCircleData(300) : generateXORData(300));
+  const handleDatasetChange = (nextType: 'circle' | 'xor') => {
+    if (nextType === datasetType) return;
+    setDatasetType(nextType);
+    setDataset(nextType === 'circle' ? generateCircleData(300) : generateXORData(300));
     setEpochs(0);
     setIsTraining(false);
     if (onLossChange) onLossChange(0);
-  }, [datasetType]);
+  };
 
-  // Reset training when architecture changes
-  useEffect(() => {
+  const handleArchChange = (nextIdx: number) => {
+    if (nextIdx === archIdx) return;
+    setArchIdx(nextIdx);
     setEpochs(0);
     setIsTraining(false);
     if (onLossChange) onLossChange(0);
-  }, [architecture]);
+  };
+
+  useEffect(() => {
+    if (onLossChange) onLossChange(0);
+  }, [onLossChange]);
 
   useEffect(() => {
     if (onArchChange) onArchChange(architecture);
@@ -169,7 +176,7 @@ export default function CapacityVisualizer({ learningRate, targetMse, onLossChan
               background: archIdx === idx ? '#ff00ff' : 'rgba(255,255,255,0.1)', 
               color: archIdx === idx ? '#000' : '#fff' 
             }}
-            onClick={() => setArchIdx(idx)}
+            onClick={() => handleArchChange(idx)}
           >
             {opt.label}
           </button>
@@ -183,14 +190,14 @@ export default function CapacityVisualizer({ learningRate, targetMse, onLossChan
         <button 
           className="btn-primary" 
           style={{ padding: '8px 16px', background: datasetType === 'circle' ? '#00f0ff' : 'rgba(255,255,255,0.1)', color: datasetType === 'circle' ? '#000' : '#fff' }}
-          onClick={() => setDatasetType('circle')}
+          onClick={() => handleDatasetChange('circle')}
         >
           Circle Dataset
         </button>
         <button 
           className="btn-primary" 
           style={{ padding: '8px 16px', background: datasetType === 'xor' ? '#00f0ff' : 'rgba(255,255,255,0.1)', color: datasetType === 'xor' ? '#000' : '#fff' }}
-          onClick={() => setDatasetType('xor')}
+          onClick={() => handleDatasetChange('xor')}
         >
           XOR Dataset
         </button>

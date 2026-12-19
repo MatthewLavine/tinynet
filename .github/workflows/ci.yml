@@ -27,7 +27,16 @@ jobs:
       - name: Build (type check + Vite)
         run: npm run build
 
-      # Non-blocking until pre-existing react-hooks/set-state-in-effect and unused-var lint errors are resolved
+      - name: Verify react and react-dom versions match
+        run: |
+          node -e "
+            const r = require('./node_modules/react/package.json').version;
+            const d = require('./node_modules/react-dom/package.json').version;
+            if (r !== d) {
+              console.error('Version mismatch:', { react: r, 'react-dom': d });
+              process.exit(1);
+            }
+          "
+
       - name: Lint
         run: npm run lint
-        continue-on-error: true
