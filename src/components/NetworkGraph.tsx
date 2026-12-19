@@ -15,7 +15,7 @@ export default function NetworkGraph({ network, inputs = [0.5, 0.5], width = 400
   const { activations } = useMemo(() => {
     try {
       return network.forward(inputs);
-    } catch (e) {
+    } catch {
       // Fallback in case inputs length doesn't match
       const fallbackInputs = new Array(architecture[0]).fill(0.5);
       return network.forward(fallbackInputs);

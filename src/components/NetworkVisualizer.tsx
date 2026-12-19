@@ -35,10 +35,6 @@ export default function NetworkVisualizer({ step, learningRate, targetMse, onLos
     if (onEpochChange) onEpochChange(epoch);
   }, [epoch, onEpochChange]);
 
-  useEffect(() => {
-    setShowGradients(false);
-  }, [inputs, target]);
-
   const handleBackprop = () => {
     network.resetGradients();
     network.backward([target]);
@@ -151,6 +147,7 @@ export default function NetworkVisualizer({ step, learningRate, targetMse, onLos
                   const newInputs = [...inputs];
                   newInputs[idx] = parseFloat(e.target.value);
                   setInputs(newInputs);
+                  setShowGradients(false);
                 }}
                 style={{ accentColor: 'var(--accent-primary)' }}
               />
@@ -165,7 +162,10 @@ export default function NetworkVisualizer({ step, learningRate, targetMse, onLos
             <input 
               type="range" min="0" max="1" step="0.01" 
               value={target} 
-              onChange={(e) => setTarget(parseFloat(e.target.value))}
+              onChange={(e) => {
+                setTarget(parseFloat(e.target.value));
+                setShowGradients(false);
+              }}
               style={{ accentColor: '#ff4444' }}
             />
             <span style={{ fontSize: '12px', fontWeight: 'bold', color: '#ff4444' }}>{target.toFixed(2)}</span>

@@ -13,7 +13,7 @@ interface Props {
 
 export default function DatasetVisualizer({ learningRate, targetMse, onLossChange, onEpochChange }: Props) {
   const [datasetType, setDatasetType] = useState<'circle' | 'xor'>('circle');
-  const [dataset, setDataset] = useState<DataPoint[]>([]);
+  const [dataset, setDataset] = useState<DataPoint[]>(() => generateCircleData(300));
   const [isTraining, setIsTraining] = useState(false);
   const [epochs, setEpochs] = useState(0);
   const [hoverInputs, setHoverInputs] = useState<number[]>([0.5, 0.5]);
@@ -24,12 +24,18 @@ export default function DatasetVisualizer({ learningRate, targetMse, onLossChang
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestRef = useRef<number>(0);
 
-  useEffect(() => {
-    setDataset(datasetType === 'circle' ? generateCircleData(300) : generateXORData(300));
+  const handleDatasetChange = (nextType: 'circle' | 'xor') => {
+    if (nextType === datasetType) return;
+    setDatasetType(nextType);
+    setDataset(nextType === 'circle' ? generateCircleData(300) : generateXORData(300));
     setEpochs(0);
     setIsTraining(false);
     if (onLossChange) onLossChange(0);
-  }, [datasetType]);
+  };
+
+  useEffect(() => {
+    if (onLossChange) onLossChange(0);
+  }, [onLossChange]);
 
   useEffect(() => {
     if (onEpochChange) onEpochChange(epochs);
@@ -151,14 +157,14 @@ export default function DatasetVisualizer({ learningRate, targetMse, onLossChang
         <button 
           className="btn-primary" 
           style={{ padding: '8px 16px', background: datasetType === 'circle' ? '#00f0ff' : 'rgba(255,255,255,0.1)', color: datasetType === 'circle' ? '#000' : '#fff' }}
-          onClick={() => setDatasetType('circle')}
+          onClick={() => handleDatasetChange('circle')}
         >
           Circle Dataset
         </button>
         <button 
           className="btn-primary" 
           style={{ padding: '8px 16px', background: datasetType === 'xor' ? '#00f0ff' : 'rgba(255,255,255,0.1)', color: datasetType === 'xor' ? '#000' : '#fff' }}
-          onClick={() => setDatasetType('xor')}
+          onClick={() => handleDatasetChange('xor')}
         >
           XOR Dataset
         </button>
